@@ -782,6 +782,196 @@
     } else fallback();
   }
   $("copyBtn").addEventListener("click", function(){
+    var btn = this;
+    copyText(currentText, function(ok){
+      if (ok){
+        btn.textContent = "✅ 已复制，去群里发吧"; btn.classList.add("done");
+        toast("文案已复制，粘贴到群里就能整活 🎉");
+      } else toast("复制失败，长按文案手动复制一下吧");
+    });
+  });
+
+  /* ================= 海报 ================= */
+  function wrapText(ctx, text, maxWidth){
+    var lines = [], line = "";
+    for (var i=0;i<text.length;i++){
+      var ch = text[i];
+      if (ch === "\n"){ lines.push(line); line = ""; continue; }
+      if (ctx.measureText(line+ch).width > maxWidth && line){ lines.push(line); line = ch; }
+      else line += ch;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  $("posterBtn").addEventListener("click", function(){
+    var W = 1080, H = 1350;
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var grad = ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,"#e02626"); grad.addColorStop(1,"#a8121a");
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "rgba(255,210,63,.9)";
+    ctx.beginPath(); ctx.arc(W-60,-40,300,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-80,H+30,260,0,Math.PI*2); ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 92px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText("疯狂星期四", W/2, 170);
+    ctx.fillStyle = "#ffd23f";
+    ctx.font = "900 130px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText("V 我 " + formatAmount(), W/2, 320);
+
+    /* 白色卡片 */
+    var cardX = 80, cardY = 400, cardW = W-160, cardH = 720;
+    ctx.fillStyle = "#fffaf0";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cardX,cardY,cardW,cardH,36); else ctx.rect(cardX,cardY,cardW,cardH);
+    ctx.fill();
+
+    ctx.fillStyle = "#5c1408";
+    ctx.font = "700 34px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText(currentStyleLabel.replace(/^[^\u4e00-\u9fa5]+/,""), W/2, cardY+72);
+
+    ctx.fillStyle = "#221612";
+    ctx.font = "46px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.textAlign = "left";
+    var lines = wrapText(ctx, currentText, cardW-110);
+    var lh = 74, startY = cardY + 160;
+    if (lines.length*lh > cardH-210){
+      ctx.font = "40px 'PingFang SC','Microsoft YaHei',sans-serif";
+      lines = wrapText(ctx, currentText, cardW-110); lh = 64;
+    }
+    lines.forEach(function(l,i){ ctx.fillText(l, cardX+55, startY + i*lh); });
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 44px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText("kfc-v50.me", W/2, H-130);
+    ctx.font = "30px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillText("非官方粉丝整活站 · 文案仅供娱乐", W/2, H-72);
+
+    var a = document.createElement("a");
+    a.download = "疯狂星期四-V我" + formatAmount() + ".png";
+    a.href = canvas.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("海报已生成，发到群里效果拉满 🖼️");
+  });
+
+  /* ================= 收藏 ================= */
+  function renderFavs(){
+    var list = $("favList");
+    list.innerHTML = "";
+    $("favEmpty").style.display = favorites.length ? "none" : "";
+    favorites.forEach(function(text, i){
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.className = "fav-text"; span.textContent = text;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "复制";
+      btn.addEventListener("click", function(){
+        copyText(text, function(ok){ toast(ok ? "已复制这条收藏 ✅" : "复制失败，手动复制一下吧"); });
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.textContent = "删除";
+      del.setAttribute("aria-label","删除这条收藏");
+      del.addEventListener("click", function(){
+        favorites.splice(i,1); renderFavs(); toast("已删除");
+      });
+      li.appendChild(span); li.appendChild(btn); li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+  $("favBtn").addEventListener("click", function(){
+    if (favorites.indexOf(currentText) !== -1){ toast("这条已经收藏过了 ⭐"); return; }
+    favorites.unshift(currentText);
+    renderFavs();
+    toast("已收藏，在下方「我收藏的文案」里 ⭐");
+  });
+
+  /* ================= 抽签 ================= */
+  var drawTimer = null;
+  $("drawBtn").addEventListener("click", function(){
+    var box = $("drawResult");
+    box.classList.add("show");
+    var ticks = 0;
+    clearInterval(drawTimer);
+    drawTimer = setInterval(function(){
+      var item = pick(DRAW_MENU);
+      box.innerHTML = "🎰 正在抽签… <strong></strong>";
+      box.querySelector("strong").textContent = item.name;
+      ticks++;
+      if (ticks >= 12){
+        clearInterval(drawTimer);
+        var final = pick(DRAW_MENU);
+        var left = Math.round((50 - final.price)*10)/10;
+        box.innerHTML = "";
+        var p = document.createElement("span");
+        p.textContent = "今日天选套餐：" + final.name + "，约 ";
+        var price = document.createElement("span");
+        price.className = "price"; price.textContent = "¥" + final.price.toFixed(1);
+        var tail = document.createElement("span");
+        tail.textContent = left > 0 ? "，还剩 ¥" + left.toFixed(1) + " 可以加个蛋挞，完美。" :
+          left === 0 ? "，刚好花完 50，一分不多一分不少，命运的安排。" :
+          "，稍微超了一点点，快乐无价。";
+        box.appendChild(p); box.appendChild(price); box.appendChild(tail);
+      }
+    }, 70);
+  });
+
+  /* ================= 打赏弹窗 ================= */
+  var tipOverlay = $("tipOverlay");
+  var lastTipTrigger = null;
+  function openTip(trigger){
+    lastTipTrigger = trigger || null;
+    tipOverlay.classList.add("open");
+    tipOverlay.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+    $("tipClose").focus();
+  }
+  function closeTip(){
+    tipOverlay.classList.remove("open");
+    tipOverlay.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+    if (lastTipTrigger) lastTipTrigger.focus();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open-tip]"), function(btn){
+    btn.addEventListener("click", function(){ openTip(btn); });
+  });
+  $("tipClose").addEventListener("click", closeTip);
+  $("tipDone").addEventListener("click", closeTip);
+  tipOverlay.addEventListener("click", function(e){ if (e.target === tipOverlay) closeTip(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && tipOverlay.classList.contains("open")) closeTip();
+  });
+
+  /* ================= 下载本页源码 ================= */
+  function tipImageDataUrl(done){
+    var img = $("tipQr");
+    var src = img.getAttribute("src") || "";
+    if (src.indexOf("data:") === 0){ done(src); return; }
+    function viaCanvas(){
+      try {
+        var c = document.createElement("canvas");
+        c.width = img.naturalWidth || 1152; c.height = img.naturalHeight || 1152;
+        c.getContext("2d").drawImage(img, 0, 0);
+        done(c.toDataURL("image/jpeg", 0.92));
+      } catch(e){ done(null); }
+    }
+    if (window.fetch){
+      fetch(src).then(function(r){
+        if (!r.ok) throw new Error("fetch failed");
+        return r.blob();
+      }).then(function(blob){
+        var reader = new FileReader();
+        reader.onload = function(){ done(reader.result); };
+        reader.onerror = viaCanvas;
+        reader.readAsDataURL(blob);
+      }).catch(viaCanvas);
+    } else viaCanvas();
+  }
   generate();
 })();
 </script>
