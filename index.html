@@ -361,20 +361,6 @@
     <button class="btn-tip" type="button" data-open-tip>真·V 站长 50 🍗</button>
   </section>
 
-  <!-- Deploy -->
-  <section class="panel section" aria-labelledby="deployTitle">
-    <h2 id="deployTitle">🚀 把这个站部署到你的服务器</h2>
-    <p class="hint">下载下来的 <code>index.html</code> 是单文件版，赞赏码图片已内嵌在文件里：没有后端、没有数据库、不依赖任何外部资源，传上去就能跑。</p>
-    <div class="steps">
-      <div class="step"><div class="num">1</div><p>点下面按钮下载 <code>index.html</code>（就是你现在看的这个页面本身）。</p></div>
-      <div class="step"><div class="num">2</div><p>把文件上传到服务器的网站根目录，比如 Nginx 的 <code>/var/www/html/</code>，或虚拟主机的 <code>public_html/</code>。</p></div>
-      <div class="step"><div class="num">3</div><p>把域名 <code>kfc-v50.me</code> 的 DNS 解析到服务器 IP，浏览器打开域名即可访问。想改文案，直接用记事本编辑文件里的模板数组。</p></div>
-    </div>
-    <div class="deploy-actions">
-      <button class="btn btn-download" id="downloadBtn" type="button">⬇️ 下载 index.html</button>
-      <p class="deploy-note">单文件 · 零依赖 · 断网也能打开</p>
-    </div>
-  </section>
 </main>
 
 <footer class="wrap">
@@ -986,7 +972,6 @@
       }).catch(viaCanvas);
     } else viaCanvas();
   }
-  $("downloadBtn").addEventListener("click", function(){
     var btn = this;
     btn.disabled = true;
     tipImageDataUrl(function(dataUrl){
