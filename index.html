@@ -337,6 +337,12 @@
   </div>
 
   <!-- Food draw -->
+  <section class="panel section" id="posterPreview" style="display:none;text-align:center">
+    <h2>🖼️ 你的海报</h2>
+    <p class="hint">长按图片保存到相册，再发群里。</p>
+    <img id="posterImg" alt="疯狂星期四海报" style="max-width:100%;border-radius:16px" />
+  </section>
+
   <section class="panel section" aria-labelledby="drawTitle">
     <h2 id="drawTitle">🎰 50 元今天吃什么 · 抽签</h2>
     <p class="hint">V 到了钱却不知道点啥？抽一签，命运替你决定，纠结到此为止。</p>
@@ -856,11 +862,11 @@
     ctx.fillStyle = "rgba(255,255,255,.85)";
     ctx.fillText("非官方粉丝整活站 · 文案仅供娱乐", W/2, H-72);
 
-    var a = document.createElement("a");
-    a.download = "疯狂星期四-V我" + formatAmount() + ".png";
-    a.href = canvas.toDataURL("image/png");
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    toast("海报已生成，发到群里效果拉满 🖼️");
+    var url = canvas.toDataURL("image/png");
+    var img = $("posterImg"); img.src = url;
+    var box = $("posterPreview"); box.style.display = "";
+    box.scrollIntoView({behavior:"smooth"});
+    toast("海报已生成，长按图片保存 🖼️");
   });
 
   /* ================= 收藏 ================= */
