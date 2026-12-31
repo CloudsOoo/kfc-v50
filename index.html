@@ -556,7 +556,8 @@
       ],
       crazy: [
         "紧急通知！！！{name}，今天是 2026 年最后一个疯狂星期四！！！过了今天，再想 V 我 {amount} 吃{food} 就得等到明年了！！！历史性时刻！！！手慢无！！！V{amount}！！！",
-        "{name}，我算过了：一年 365 天，星期四只有 52 个，而 12 月 31 日的星期四，几十年才轮到一次！！！这么稀有的日子，你不 V 我 {amount} 吃{food}，你对得起概率学吗！！！"
+        "{name}，我算过了：一年 365 天，星期四只有 52 个，而 12 月 31 日的星期四，几十年才轮到一次！！！这么稀有的日子，你不 V 我 {amount} 吃{food}，你对得起概率学吗！！！",
+        "宝宝们，不好意思，发个广子哈：有没有要找工作的？我这边招人，前六个月试用期8000，转正28000。一年后给你发一台迈巴赫S680和一套房，有意者私聊，先交50块押金，我今天吃完肯德基给你办入职。"
       ],
       work: [
         "{name}，年终总结我都写好了，就差最后一行：「感谢同事们的支持」。今天是疯狂星期四，谁 V 我 {amount} 吃{food}，谁就是我总结里点名感谢的那个人，2027 年继续合作愉快。",
@@ -837,11 +838,13 @@
     ctx.fillStyle = "#221612";
     ctx.font = "46px 'PingFang SC','Microsoft YaHei',sans-serif";
     ctx.textAlign = "left";
-    var lines = wrapText(ctx, currentText, cardW-110);
-    var lh = 74, startY = cardY + 160;
-    if (lines.length*lh > cardH-210){
-      ctx.font = "40px 'PingFang SC','Microsoft YaHei',sans-serif";
-      lines = wrapText(ctx, currentText, cardW-110); lh = 64;
+    var fontSize = 46, lh = 74, startY = cardY + 160, lines;
+    while (fontSize >= 28){
+      ctx.font = fontSize + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+      lines = wrapText(ctx, currentText, cardW-110);
+      lh = Math.round(fontSize * 1.6);
+      if (lines.length*lh <= cardH-210) break;
+      fontSize -= 4;
     }
     lines.forEach(function(l,i){ ctx.fillText(l, cardX+55, startY + i*lh); });
 
